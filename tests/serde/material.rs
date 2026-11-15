@@ -1,44 +1,46 @@
-use std::sync::Arc;
+#[cfg(feature = "serde")]
+mod cairo_tests {
+    use std::sync::Arc;
 
-use indoc::indoc;
-use stem_material::prelude::unary::Linear;
-use stem_material::prelude::*;
+    use indoc::indoc;
+    use stem_material::prelude::unary::Linear;
+    use stem_material::prelude::*;
 
-#[test]
-fn test_serialize_material() {
-    let mut material = Material::default();
+    #[test]
+    fn test_serialize_material() {
+        let mut material = Material::default();
 
-    let linear = Linear::new(
-        DynQuantity::new(
-            2.0,
-            Unit::from(PredefUnit::MagneticFluxDensity) / Unit::from(PredefUnit::Temperature),
-        ),
-        DynQuantity::new(1.0, PredefUnit::MagneticFluxDensity),
-    );
-    material.set_remanence(VarQuantity::new(linear).unwrap());
-    material.set_intrinsic_coercivity(VarQuantity::from(MagneticFieldStrength::new::<
-        ampere_per_meter,
-    >(5.0)));
+        let linear = Linear::new(
+            DynQuantity::new(
+                2.0,
+                Unit::from(PredefUnit::MagneticFluxDensity) / Unit::from(PredefUnit::Temperature),
+            ),
+            DynQuantity::new(1.0, PredefUnit::MagneticFluxDensity),
+        );
+        material.set_remanence(VarQuantity::new(linear).unwrap());
+        material.set_intrinsic_coercivity(VarQuantity::from(MagneticFieldStrength::new::<
+            ampere_per_meter,
+        >(5.0)));
 
-    let string = serde_yaml::to_string(&material).unwrap();
-    let material: Material = serde_yaml::from_str(&string).unwrap();
+        let string = serde_yaml::to_string(&material).unwrap();
+        let material: Material = serde_yaml::from_str(&string).unwrap();
 
-    let conditions = [ThermodynamicTemperature::new::<degree_celsius>(20.0).into()];
+        let conditions = [ThermodynamicTemperature::new::<degree_celsius>(20.0).into()];
 
-    assert_eq!(material.remanence().eval(&conditions).get::<tesla>(), 587.3);
-    assert_eq!(
-        material
-            .intrinsic_coercivity()
-            .eval(&conditions)
-            .get::<ampere_per_meter>(),
-        5.0
-    );
-}
+        assert_eq!(material.remanence().eval(&conditions).get::<tesla>(), 587.3);
+        assert_eq!(
+            material
+                .intrinsic_coercivity()
+                .eval(&conditions)
+                .get::<ampere_per_meter>(),
+            5.0
+        );
+    }
 
-#[test]
-fn test_deserialize_material() {
-    // Property thermal_conductivity is purposefully missing
-    let serialized = indoc! {"
+    #[test]
+    fn test_deserialize_material() {
+        // Property thermal_conductivity is purposefully missing
+        let serialized = indoc! {"
     name: M800-50A
     relative_permeability:
       FerromagneticPermeability:
@@ -142,95 +144,97 @@ fn test_deserialize_material() {
         slope: 0.393 % / K
     heat_capacity: 435.0 J / kg / K
     "};
-    let material: Material = serde_yaml::from_str(&serialized).unwrap();
+        let material: Material = serde_yaml::from_str(&serialized).unwrap();
 
-    let conditions = &[MagneticFluxDensity::new::<tesla>(0.5).into()];
-    approxim::assert_abs_diff_eq!(
-        material.relative_permeability().eval(conditions),
-        3801.0,
-        epsilon = 0.1
-    );
-    approxim::assert_abs_diff_eq!(
-        material
-            .mass_density()
-            .eval(conditions)
-            .get::<kilogram_per_cubic_meter>(),
-        7650.0
-    );
-
-    approxim::assert_abs_diff_eq!(
-        material
-            .electrical_resistivity()
-            .eval(conditions)
-            .get::<ohm_meter>(),
-        1.7857e-8,
-        epsilon = 1e-12
-    );
-
-    let conditions = &[ThermodynamicTemperature::new::<degree_celsius>(120.0).into()];
-    approxim::assert_abs_diff_eq!(
-        material
-            .electrical_resistivity()
-            .eval(conditions)
-            .get::<ohm_meter>(),
-        2.4875e-8,
-        epsilon = 1e-12
-    );
-
-    if let RpnToken::OperandFn(fun) = &material.iron_losses.tokens()[0] {
-        let model = (&**fun as &dyn std::any::Any)
-            .downcast_ref::<JordanModel>()
-            .unwrap();
+        let conditions = &[MagneticFluxDensity::new::<tesla>(0.5).into()];
         approxim::assert_abs_diff_eq!(
-            model.eddy_current_coefficient.get::<watt_per_kilogram>(),
-            1.2463,
-            epsilon = 0.001
+            material.relative_permeability().eval(conditions),
+            3801.0,
+            epsilon = 0.1
         );
         approxim::assert_abs_diff_eq!(
-            model.hysteresis_coefficient.get::<watt_per_kilogram>(),
-            4.2483,
-            epsilon = 0.001
+            material
+                .mass_density()
+                .eval(conditions)
+                .get::<kilogram_per_cubic_meter>(),
+            7650.0
         );
-    } else {
-        panic!("wrong model");
-    }
-}
 
-#[test]
-fn test_serialize_and_deserialize() {
-    {
-        let material = Material::default();
-        let string = serde_yaml::to_string(&material).expect("serialization succeeds");
+        approxim::assert_abs_diff_eq!(
+            material
+                .electrical_resistivity()
+                .eval(conditions)
+                .get::<ohm_meter>(),
+            1.7857e-8,
+            epsilon = 1e-12
+        );
 
-        let de_material: Material =
-            serde_yaml::from_str(&string).expect("deserialization succeeds");
-        assert_eq!(material, de_material);
-    }
-    {
-        let material = Material::default();
-        let string = serialize_with_units(|| serde_yaml::to_string(&material))
-            .expect("serialization succeeds");
+        let conditions = &[ThermodynamicTemperature::new::<degree_celsius>(120.0).into()];
+        approxim::assert_abs_diff_eq!(
+            material
+                .electrical_resistivity()
+                .eval(conditions)
+                .get::<ohm_meter>(),
+            2.4875e-8,
+            epsilon = 1e-12
+        );
 
-        let de_material: Material =
-            serde_yaml::from_str(&string).expect("deserialization succeeds");
-        assert_eq!(material, de_material);
-    }
-    {
-        use serde::{Deserialize, Serialize};
-        use serde_mosaic::{deserialize_arc_link, serialize_arc_link};
-
-        #[derive(PartialEq, Serialize, Deserialize, Debug)]
-        struct Wrapper {
-            #[serde(serialize_with = "serialize_arc_link")]
-            #[serde(deserialize_with = "deserialize_arc_link")]
-            material: Arc<Material>,
+        if let RpnToken::OperandFn(fun) = &material.iron_losses.tokens()[0] {
+            let model = (&**fun as &dyn std::any::Any)
+                .downcast_ref::<JordanModel>()
+                .unwrap();
+            approxim::assert_abs_diff_eq!(
+                model.eddy_current_coefficient.get::<watt_per_kilogram>(),
+                1.2463,
+                epsilon = 0.001
+            );
+            approxim::assert_abs_diff_eq!(
+                model.hysteresis_coefficient.get::<watt_per_kilogram>(),
+                4.2483,
+                epsilon = 0.001
+            );
+        } else {
+            panic!("wrong model");
         }
-        let wrapper = Wrapper {
-            material: Arc::new(Material::default()),
-        };
-        let string = serde_yaml::to_string(&wrapper).expect("serialization succeeds");
+    }
 
-        let de_wrapper: Wrapper = serde_yaml::from_str(&string).expect("deserialization succeeds");
-        assert_eq!(wrapper, de_wrapper);
+    #[test]
+    fn test_serialize_and_deserialize() {
+        {
+            let material = Material::default();
+            let string = serde_yaml::to_string(&material).expect("serialization succeeds");
+
+            let de_material: Material =
+                serde_yaml::from_str(&string).expect("deserialization succeeds");
+            assert_eq!(material, de_material);
+        }
+        {
+            let material = Material::default();
+            let string = serialize_with_units(|| serde_yaml::to_string(&material))
+                .expect("serialization succeeds");
+
+            let de_material: Material =
+                serde_yaml::from_str(&string).expect("deserialization succeeds");
+            assert_eq!(material, de_material);
+        }
+        {
+            use serde::{Deserialize, Serialize};
+            use serde_mosaic::{deserialize_arc_link, serialize_arc_link};
+
+            #[derive(PartialEq, Serialize, Deserialize, Debug)]
+            struct Wrapper {
+                #[serde(serialize_with = "serialize_arc_link")]
+                #[serde(deserialize_with = "deserialize_arc_link")]
+                material: Arc<Material>,
+            }
+            let wrapper = Wrapper {
+                material: Arc::new(Material::default()),
+            };
+            let string = serde_yaml::to_string(&wrapper).expect("serialization succeeds");
+
+            let de_wrapper: Wrapper =
+                serde_yaml::from_str(&string).expect("deserialization succeeds");
+            assert_eq!(wrapper, de_wrapper);
+        }
     }
 }

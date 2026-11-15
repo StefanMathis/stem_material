@@ -32,12 +32,10 @@ serde = ["dep:serde_mosaic", "dep:deserialize_untagged_verbose_error", "akima_sp
 doc-images = ["dep:embed-doc-image"]
 
 [dev-dependencies]
-# serde_yaml = "0.10.6" Nested enums are broken in upstream
 serde_yaml = { version = "0.8"}
 serde_mosaic = { version = "0.3", features = ["serde_yaml"] }
 approxim = { package = "approxim", version = "0.6" }
 indoc = "1.0"
-stem_material = { path = ".", features = ["serde"] }
 
 [package.metadata.docs.rs]
 features = ["serde", "doc-images"]
