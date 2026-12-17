@@ -19,7 +19,7 @@ modify the components. -->
 [![Documentation](https://docs.rs/stem_material/badge.svg)](https://docs.rs/stem_material)
 [![CI](https://github.com/StefanMathis/stem_material/actions/workflows/ci.yml/badge.svg)](https://github.com/StefanMathis/stem_material/actions/workflows/ci.yml)
 
-Material definition for stem – a Simulation Toolbox for Electric Motors. The
+Material definition for stem – a Simulation Toolbox for Electric Machines. The
 [stem book](https://stefanmathis.github.io/stem_book/) provides a comprehensive
 guide to the framework, while this crate's documentation describes its API.
 
