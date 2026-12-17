@@ -1,5 +1,5 @@
 /*!
-![stem][stem-logo.svg]
+![stem][stem_logo.svg]
 
 [`Material`]: crate::material::Material
 [`FerromagneticPermeability`]: crate::ferromagnetic_permeability::FerromagneticPermeability
@@ -14,7 +14,7 @@ guide to the framework, while this crate's documentation describes its API.
  */
 #![cfg_attr(feature = "doc-images",
 cfg_attr(all(),
-doc = ::embed_doc_image::embed_image!("stem-logo.svg", "docs/img/stem-logo.svg"),
+doc = ::embed_doc_image::embed_image!("stem_logo.svg", "docs/img/stem_logo.svg"),
 doc = ::embed_doc_image::embed_image!("relative_permeability.svg", "docs/img/relative_permeability.svg"),
 doc = ::embed_doc_image::embed_image!("jordan_model.svg", "docs/img/jordan_model.svg"),
 ))]
