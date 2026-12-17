@@ -93,11 +93,12 @@ using the wire temperature as a `conditions` input to [`VarQuantity::eval`].
 
 [`Material`] provides a [`Default`] implementation with reasonable defaults for
 each physical property to allow incremental construction. These default values
-are also used when a property field is missing during deserialization. It also
-implements [`DatabaseEntry`] which is very useful when maintaining e.g. a
-database of motors: Commonly used materials such as copper for the wire only
-need to be defined once and can then be reused across all motors.
+are also used when a property field is missing during deserialization.
 */
+#[cfg_attr(
+    feature = "serde",
+    doc = "It also implements [`DatabaseEntry`] which is very useful when maintaining e.g. a database of motors: Commonly used materials such as copper for the wire only need to be defined once and can then be reused across all motors."
+)]
 #[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[cfg_attr(feature = "serde", serde(deny_unknown_fields))]

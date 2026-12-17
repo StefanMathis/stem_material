@@ -3,7 +3,7 @@
 > Please open an issue on [GitHub](https://github.com/StefanMathis/stem_material.git).
 
 This crate provides a [`Material`] definition for simulation of electromagnetic
-devices – especially electric motors – built on top of the [var_quantity] crate.
+devices – especially electric machines – built on top of the [var_quantity] crate.
 
 # Modeling soft magnetism
 

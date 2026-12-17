@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/StefanMathis/stem_material/refs/heads/main/docs/img/stem-logo.svg" alt="stem" width="200">
+</p>
+
 stem_material
 =============
 
