@@ -1,6 +1,8 @@
 stem_material
 =============
 
+![][stem_logo.svg]
+
 <!-- This file has ben generated with build.rs by concatenating docs/links.md,
 docs/main.md and (if available docs/end.md). Do not modify this file, instead
 modify the components. -->
