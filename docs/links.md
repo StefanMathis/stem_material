@@ -1,7 +1,7 @@
+![][stem_logo.svg]
+
 stem_material
 =============
-
-![][relative_permeability.svg]
 
 <!-- This file has ben generated with build.rs by concatenating docs/links.md,
 docs/main.md and (if available docs/end.md). Do not modify this file, instead
