@@ -31,17 +31,15 @@ a relative permeability of 1).
 
 ## Jordan model for iron losses
 
-The [`JordanModel`] type provides a simple and fast model for calculating
-hysteresis and eddy current losses based on the equation
-`p = kh * f * B² + kec * (f * B)²`. The accompanying [module]
-offers ergonomic ways to obtain the loss coefficients `kh` and `kec` using
-least-square fitting.
+For sinusoidal flux density, [`JordanModel`] calculates the specific iron
+loss in W/kg as `p = kh * f * B² + kec * (f * B)²`. Here `f` is the frequency
+relative to 50 Hz and `B` is the peak flux density relative to 1.5 T.
+At a fixed peak flux density, doubling the frequency doubles the hysteresis
+loss and quadruples the eddy current loss.
 
-Due to the model only having two parameters, its modeling accuracy is limited.
-The following image shows the raw loss data for different frequencies and the
-interpolated curves created by the according [`JordanModel`]. It can be clearly
-seen that the model precision is very good for small frequencies, but degrades
-for higher frequencies.
+The [module] can fit both coefficients to measured loss curves by least
+squares. The plot below shows how closely a single pair of coefficients
+reproduces the measurements at 50, 100 and 200 Hz.
 
 ![Jordan model][jordan_model.svg]
 

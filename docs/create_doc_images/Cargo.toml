@@ -9,3 +9,5 @@ publish = false
 [dependencies]
 stem_material = { path = "../.."}
 plotters = "0.3.3"
+
+[workspace]

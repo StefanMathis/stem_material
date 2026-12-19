@@ -7,7 +7,8 @@ hysteresis losses and dynamic eddy current losses via the following formula:
 
 `p = kh * f * B² + kec * (f * B)²`,
 
-where `f` is the frequency and `B` is the amplitude of the flux density. The
+where `f` is the frequency normalized to 50 Hz and `B` is the peak flux
+density normalized to 1.5 T. The
 hysteresis loss factor `kh` and the eddy current loss factor `kec` are derived
 by fitting measured loss curves. See \[1\] and \[2\] for more.
 
@@ -30,10 +31,9 @@ level.
 
 # Example
 
-The image below shows a comparison between raw loss data and the fitted
-[`JordanModel`] from `examples/jordan_model.rs`. While the model can represent
-the loss behavior at lower frequencies very well, it fails at higher
-frequencies for this particular set of data points.
+The crosses show measured specific iron losses at 50, 100 and 200 Hz.
+All three curves use the same [`JordanModel`] fitted to the combined data.
+See `examples/jordan_model.rs` for the fitting procedure.
 
 ![Jordan model][jordan_model]
 
@@ -267,8 +267,8 @@ impl JordanModel {
     // the reference values and therefore the resulting `f` and `B` are 1
     assert_eq!(model.losses(MagneticFluxDensity::new::<tesla>(1.5), Frequency::new::<hertz>(50.0)).value, 1.5);
 
-    // Double the frequency - Losses rise drastically (nonlinear dependency)
-    assert_eq!(model.losses(MagneticFluxDensity::new::<tesla>(1.5), Frequency::new::<hertz>(100.0)).value, 5.0);
+    // At 100 Hz the hysteresis and eddy current terms each contribute 2 W/kg.
+    assert_eq!(model.losses(MagneticFluxDensity::new::<tesla>(1.5), Frequency::new::<hertz>(100.0)).value, 4.0);
     ```
     */
     pub fn losses(
@@ -279,8 +279,8 @@ impl JordanModel {
         return losses(
             magnetic_flux_density,
             frequency,
-            self.eddy_current_coefficient,
             self.hysteresis_coefficient,
+            self.eddy_current_coefficient,
         );
     }
 }

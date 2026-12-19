@@ -5,7 +5,6 @@ use plotters::element::DashedPathElement;
 use plotters::prelude::*;
 use plotters::style::full_palette::GREEN_800;
 use stem_material::prelude::*;
-use stem_material::uom::si::f64::*;
 use stem_material::uom::si::specific_power::watt_per_kilogram;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -55,8 +54,8 @@ fn plot_ferromagnetic_permeability() -> Result<(), Box<dyn std::error::Error>> {
     // Plot the individual data points and the lines calculated from jordan_model
     // =========================================================================
 
-    let file_path =
-        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(&"../relative_permeability.svg");
+    let file_path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join(&"../img/relative_permeability.svg");
     let root = SVGBackend::new(&file_path, size).into_drawing_area();
 
     root.fill(&WHITE)?;
@@ -313,7 +312,7 @@ fn plot_jordan_model() -> Result<(), Box<dyn std::error::Error>> {
     // =========================================================================
 
     let file_path =
-        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(&"../jordan_model.svg");
+        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(&"../img/jordan_model.svg");
     let root = SVGBackend::new(&file_path, size).into_drawing_area();
 
     root.fill(&WHITE)?;

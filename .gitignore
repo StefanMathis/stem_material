@@ -1,2 +1,3 @@
 /target
 *.lock
+/docs/create_doc_images/target

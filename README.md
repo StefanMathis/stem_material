@@ -7,10 +7,10 @@ stem_material
 docs/main.md and (if available docs/end.md). Do not modify this file, instead
 modify the components. -->
 
-[`Material`]: https://docs.rs/stem_material/0.5.0/stem_material/material/struct.Material.html
-[`FerromagneticPermeability`]: https://docs.rs/stem_material/0.5.0/stem_material/ferromagnetic_permeability/struct.FerromagneticPermeability.html
-[`JordanModel`]: https://docs.rs/stem_material/0.5.0/stem_material/jordan_loss_model/struct.JordanModel.html
-[module]: https://docs.rs/stem_material/0.5.0/stem_material/jordan_loss_model/
+[`Material`]: https://docs.rs/stem_material/0.5.1/stem_material/material/struct.Material.html
+[`FerromagneticPermeability`]: https://docs.rs/stem_material/0.5.1/stem_material/ferromagnetic_permeability/struct.FerromagneticPermeability.html
+[`JordanModel`]: https://docs.rs/stem_material/0.5.1/stem_material/jordan_loss_model/struct.JordanModel.html
+[module]: https://docs.rs/stem_material/0.5.1/stem_material/jordan_loss_model/
 [var_quantity]: https://crates.io/crates/var_quantity
 [relative_permeability.svg]: https://raw.githubusercontent.com/StefanMathis/stem_material/refs/heads/main/docs/img/relative_permeability.svg
 [jordan_model.svg]: https://raw.githubusercontent.com/StefanMathis/stem_material/refs/heads/main/docs/img/jordan_model.svg
@@ -23,7 +23,7 @@ Material definition for stem – a Simulation Toolbox for Electric Machines. The
 [stem book](https://stefanmathis.github.io/stem_book/) provides a comprehensive
 guide to the framework, while this crate's documentation describes its API.
 
-The full API documentation is available at <https://docs.rs/stem_material/0.5.0/stem_material>.
+The full API documentation is available at <https://docs.rs/stem_material/0.5.1/stem_material>.
 
 > **Feedback welcome!**  
 > Found a bug, missing docs, or have a feature request?  
@@ -58,17 +58,15 @@ a relative permeability of 1).
 
 ## Jordan model for iron losses
 
-The [`JordanModel`] type provides a simple and fast model for calculating
-hysteresis and eddy current losses based on the equation
-`p = kh * f * B² + kec * (f * B)²`. The accompanying [module]
-offers ergonomic ways to obtain the loss coefficients `kh` and `kec` using
-least-square fitting.
+For sinusoidal flux density, [`JordanModel`] calculates the specific iron
+loss in W/kg as `p = kh * f * B² + kec * (f * B)²`. Here `f` is the frequency
+relative to 50 Hz and `B` is the peak flux density relative to 1.5 T.
+At a fixed peak flux density, doubling the frequency doubles the hysteresis
+loss and quadruples the eddy current loss.
 
-Due to the model only having two parameters, its modeling accuracy is limited.
-The following image shows the raw loss data for different frequencies and the
-interpolated curves created by the according [`JordanModel`]. It can be clearly
-seen that the model precision is very good for small frequencies, but degrades
-for higher frequencies.
+The [module] can fit both coefficients to measured loss curves by least
+squares. The plot below shows how closely a single pair of coefficients
+reproduces the measurements at 50, 100 and 200 Hz.
 
 ![Jordan model][jordan_model.svg]
 
